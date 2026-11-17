@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.library.client.controller.LoginController"
+      alignment="CENTER"
+      spacing="12"
+      styleClass="login-root">
+
+    <padding>
+        <Insets top="40" right="50" bottom="40" left="50"/>
+    </padding>
+
+    <Label text="Электронная библиотека" styleClass="title"/>
+    <Label text="Вход в систему" styleClass="subtitle"/>
+
+    <VBox spacing="4">
+        <Label text="Логин:"/>
+        <TextField fx:id="loginField" promptText="Введите логин"/>
+    </VBox>
+
+    <VBox spacing="4">
+        <Label text="Пароль:"/>
+        <PasswordField fx:id="passwordField" promptText="Введите пароль"/>
+    </VBox>
+
+    <Label fx:id="errorLabel" styleClass="error-label" text=""/>
+
+    <HBox spacing="10" alignment="CENTER">
+        <Button text="Войти" onAction="#onLogin" defaultButton="true" styleClass="primary-button"/>
+        <Button text="Регистрация" onAction="#onRegister" styleClass="secondary-button"/>
+    </HBox>
+
+    <ProgressIndicator fx:id="progress" visible="false" maxWidth="30" maxHeight="30"/>
+</VBox>

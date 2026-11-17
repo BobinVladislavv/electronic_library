@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.library.client.controller.ProfileController"
+      spacing="15"
+      styleClass="login-root">
+
+    <padding>
+        <Insets top="30" right="40" bottom="30" left="40"/>
+    </padding>
+
+    <Label text="Мой профиль" styleClass="title"/>
+
+    <GridPane hgap="15" vgap="8">
+        <Label text="Логин:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Label fx:id="loginLabel" text="—" GridPane.rowIndex="0" GridPane.columnIndex="1"
+               style="-fx-font-weight: bold;"/>
+
+        <Label text="Роль:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <Label fx:id="roleLabel" text="—" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="ФИО:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <Label fx:id="nameLabel" text="—" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Год рождения:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <Label fx:id="birthYearLabel" text="—" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Телефон:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <Label fx:id="phoneLabel" text="—" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Дата регистрации:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <Label fx:id="createdLabel" text="—" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Separator/>
+
+    <Label text="Статистика" styleClass="section-title"/>
+
+    <GridPane hgap="15" vgap="8">
+        <Label text="В списке желаемого:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Label fx:id="wishlistCountLabel" text="0" GridPane.rowIndex="0" GridPane.columnIndex="1"
+               style="-fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+
+        <Label text="Оценок поставлено:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <Label fx:id="ratingsCountLabel" text="0" GridPane.rowIndex="1" GridPane.columnIndex="1"
+               style="-fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+
+        <Label text="Книг прочитано:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <Label fx:id="readCountLabel" text="0" GridPane.rowIndex="2" GridPane.columnIndex="1"
+               style="-fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+    </GridPane>
+
+    <Label fx:id="statusLabel" styleClass="status-label" text=""/>
+
+    <Region VBox.vgrow="ALWAYS"/>
+
+    <Button text="Назад в каталог" onAction="#onBack" styleClass="secondary-button"/>
+</VBox>

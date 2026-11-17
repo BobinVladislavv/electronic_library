@@ -1,0 +1,40 @@
+HELP.md
+# Maven
+target/
+*.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Логи
+*.log
+
+# Загруженные файлы
+server/files/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Postman
+.postman/
+postman/
+
+# Дамп БД
+backup_elibrary.sql
+*.sql.bak
+dump*.sql
+
+# Загруженные пользователями файлы
+files/
+server/files/
+client/files/
+
+# Прочее
+*.zip
+*.tar.gz

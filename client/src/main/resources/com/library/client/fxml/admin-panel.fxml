@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.library.client.controller.AdminPanelController"
+            styleClass="login-root">
+
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" styleClass="top-bar">
+            <padding>
+                <Insets top="10" right="15" bottom="10" left="15"/>
+            </padding>
+            <Label text="Управление каталогом" styleClass="app-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Обновить" onAction="#onRefresh"/>
+            <Button text="← В каталог" onAction="#onBack"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="15" right="15" bottom="15" left="15"/>
+            </padding>
+
+            <HBox spacing="10">
+                <Button text="+ Добавить издание" onAction="#onAdd" styleClass="primary-button"/>
+                <Button text="✎ Редактировать" onAction="#onEdit"/>
+                <Button text="✖ Удалить" onAction="#onDelete"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="statusLabel" styleClass="status-label"/>
+            </HBox>
+
+            <TableView fx:id="editionsTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                    <TableColumn fx:id="colTitle" text="Название" prefWidth="280"/>
+                    <TableColumn fx:id="colAuthor" text="Автор" prefWidth="180"/>
+                    <TableColumn fx:id="colGenre" text="Жанр" prefWidth="130"/>
+                    <TableColumn fx:id="colYear" text="Год" prefWidth="70"/>
+                    <TableColumn fx:id="colFormat" text="Формат" prefWidth="80"/>
+                    <TableColumn fx:id="colFileSize" text="Размер" prefWidth="100"/>
+                </columns>
+            </TableView>
+
+            <Label text="Двойной клик по строке — редактирование" 
+                   style="-fx-text-fill: #7f8c8d; -fx-font-size: 11;"/>
+        </VBox>
+    </center>
+</BorderPane>

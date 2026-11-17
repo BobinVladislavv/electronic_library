@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.library.client.controller.EditionFormController"
+            fitToWidth="true"
+            styleClass="login-root">
+
+    <VBox spacing="12">
+        <padding>
+            <Insets top="20" right="30" bottom="20" left="30"/>
+        </padding>
+
+        <Label fx:id="headerLabel" text="Новая книга" styleClass="title"/>
+
+        <!-- ============ БЛОК: АВТОР ============ -->
+        <Label text="Автор" styleClass="section-title"/>
+        <HBox spacing="10">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Фамилия:*" styleClass="field-label"/>
+                <TextField fx:id="authorLastNameField" promptText="Достоевский"/>
+            </VBox>
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Имя:*" styleClass="field-label"/>
+                <TextField fx:id="authorFirstNameField" promptText="Фёдор"/>
+            </VBox>
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Отчество:" styleClass="field-label"/>
+                <TextField fx:id="authorMiddleNameField" promptText="Михайлович"/>
+            </VBox>
+            <VBox spacing="4" prefWidth="100">
+                <Label text="Год рожд.:" styleClass="field-label"/>
+                <TextField fx:id="authorBirthYearField" promptText="1821"/>
+            </VBox>
+        </HBox>
+
+        <Separator/>
+
+        <!-- ============ БЛОК: ПРОИЗВЕДЕНИЕ ============ -->
+        <Label text="Произведение" styleClass="section-title"/>
+        <VBox spacing="4">
+            <Label text="Название произведения:*" styleClass="field-label"/>
+            <TextField fx:id="workTitleField" promptText="Преступление и наказание"/>
+        </VBox>
+        <HBox spacing="10">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Жанр:" styleClass="field-label"/>
+                <ComboBox fx:id="genreCombo" maxWidth="Infinity" promptText="Выберите жанр"/>
+            </VBox>
+            <VBox spacing="4" prefWidth="140">
+                <Label text="Год написания:" styleClass="field-label"/>
+                <TextField fx:id="writtenYearField" promptText="1866"/>
+            </VBox>
+        </HBox>
+        <VBox spacing="4">
+            <Label text="Описание:" styleClass="field-label"/>
+            <TextArea fx:id="descriptionArea" prefRowCount="3" wrapText="true"
+                      promptText="Краткое описание произведения"/>
+        </VBox>
+
+        <Separator/>
+
+        <!-- ============ БЛОК: ИЗДАНИЕ ============ -->
+        <Label text="Издание" styleClass="section-title"/>
+        <VBox spacing="4">
+            <Label text="Название издания:*" styleClass="field-label"/>
+            <TextField fx:id="editionTitleField" promptText="Преступление и наказание (Эксмо, 2020)"/>
+        </VBox>
+        <HBox spacing="10">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Издательство:" styleClass="field-label"/>
+                <TextField fx:id="publisherField" promptText="Эксмо"/>
+            </VBox>
+            <VBox spacing="4" prefWidth="120">
+                <Label text="Год издания:" styleClass="field-label"/>
+                <TextField fx:id="publishYearField" promptText="2020"/>
+            </VBox>
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="ISBN:" styleClass="field-label"/>
+                <TextField fx:id="isbnField" promptText="978-5-04-..."/>
+            </VBox>
+            <VBox spacing="4" prefWidth="100">
+                <Label text="Страниц:" styleClass="field-label"/>
+                <TextField fx:id="pagesField" promptText="672"/>
+            </VBox>
+        </HBox>
+
+        <Separator/>
+
+        <!-- ============ БЛОК: ФАЙЛЫ ============ -->
+        <Label text="Файлы" styleClass="section-title"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Button text="📁 Выбрать файл книги" onAction="#onPickFile"/>
+            <Label text="Формат:" styleClass="field-label"/>
+            <Label fx:id="formatLabel" text="—" styleClass="field-value"/>
+            <Label text="Размер:" styleClass="field-label"/>
+            <Label fx:id="fileSizeLabel" text="—" styleClass="field-value"/>
+        </HBox>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Button text="🖼 Выбрать обложку" onAction="#onPickCover"/>
+            <Label fx:id="coverStatusLabel" text="не выбрана" styleClass="field-label"/>
+        </HBox>
+
+        <Label fx:id="statusLabel" styleClass="status-label" text=""/>
+
+        <Separator/>
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button text="Отмена" onAction="#onCancel" styleClass="secondary-button"/>
+            <Button fx:id="saveButton" text="Сохранить" onAction="#onSave" styleClass="primary-button"/>
+        </HBox>
+    </VBox>
+</ScrollPane>

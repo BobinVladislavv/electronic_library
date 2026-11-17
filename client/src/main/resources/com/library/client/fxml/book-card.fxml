@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.library.client.controller.BookCardController"
+            styleClass="login-root">
+
+    <!-- Верхняя панель -->
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" styleClass="top-bar">
+            <padding>
+                <Insets top="10" right="15" bottom="10" left="15"/>
+            </padding>
+            <Label text="Карточка книги" styleClass="app-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="closeButton" text="← В каталог" onAction="#onClose"/>
+        </HBox>
+    </top>
+
+    <!-- Центр -->
+    <center>
+        <HBox spacing="20">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- Левая колонка: обложка -->
+            <VBox spacing="10" prefWidth="220" alignment="TOP_CENTER">
+                <StackPane style="-fx-background-color: #dfe6e9; -fx-border-color: #bdc3c7;
+                                    -fx-min-height: 300; -fx-min-width: 200;">
+                    <ImageView fx:id="coverImage" fitWidth="200" fitHeight="300"
+                               preserveRatio="true"/>
+                </StackPane>
+            </VBox>
+
+            <!-- Правая колонка: информация -->
+            <VBox spacing="12" HBox.hgrow="ALWAYS">
+
+                <Label fx:id="titleLabel" styleClass="book-title" wrapText="true"/>
+
+                <HBox spacing="5" alignment="BASELINE_LEFT">
+                    <Label text="Автор:" styleClass="field-label"/>
+                    <Label fx:id="authorLabel" styleClass="field-value"/>
+                </HBox>
+
+                <HBox spacing="20">
+                    <HBox spacing="5" alignment="BASELINE_LEFT">
+                        <Label text="Жанр:" styleClass="field-label"/>
+                        <Label fx:id="genreLabel" styleClass="field-value"/>
+                    </HBox>
+                    <HBox spacing="5" alignment="BASELINE_LEFT">
+                        <Label text="Год:" styleClass="field-label"/>
+                        <Label fx:id="yearLabel" styleClass="field-value"/>
+                    </HBox>
+                </HBox>
+
+                <HBox spacing="20">
+                    <HBox spacing="5" alignment="BASELINE_LEFT">
+                        <Label text="Издательство:" styleClass="field-label"/>
+                        <Label fx:id="publisherLabel" styleClass="field-value"/>
+                    </HBox>
+                    <HBox spacing="5" alignment="BASELINE_LEFT">
+                        <Label text="Страниц:" styleClass="field-label"/>
+                        <Label fx:id="pagesLabel" styleClass="field-value"/>
+                    </HBox>
+                </HBox>
+
+                <HBox spacing="20">
+                    <HBox spacing="5" alignment="BASELINE_LEFT">
+                        <Label text="ISBN:" styleClass="field-label"/>
+                        <Label fx:id="isbnLabel" styleClass="field-value"/>
+                    </HBox>
+                    <HBox spacing="5" alignment="BASELINE_LEFT">
+                        <Label text="Формат:" styleClass="field-label"/>
+                        <Label fx:id="formatLabel" styleClass="field-value"/>
+                    </HBox>
+                </HBox>
+
+                <Separator/>
+
+                <!-- Рейтинг -->
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label fx:id="averageRatingLabel" styleClass="big-rating"/>
+                    <VBox spacing="2">
+                        <Label text="средняя оценка" style="-fx-font-size: 10; -fx-text-fill: #7f8c8d;"/>
+                        <Label fx:id="ratingCountLabel" style="-fx-font-size: 11; -fx-text-fill: #7f8c8d;"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Моя оценка -->
+                <VBox spacing="5">
+                    <Label fx:id="myRatingLabel" style="-fx-text-fill: #7f8c8d;"/>
+                    <HBox fx:id="starsBox" spacing="3"/>
+                </VBox>
+
+                <Separator/>
+
+                <!-- Описание -->
+                <Label text="Описание:" styleClass="field-label"/>
+                <TextArea fx:id="descriptionArea" editable="false" wrapText="true"
+                          prefRowCount="5" VBox.vgrow="ALWAYS"/>
+
+                <Label fx:id="statusLabel" styleClass="status-label" text=""/>
+
+                <!-- Кнопки действий -->
+                <HBox spacing="10">
+                    <Button fx:id="readButton" text="📖 Читать" onAction="#onRead"
+                            styleClass="primary-button"/>
+                    <Button fx:id="wishlistButton" text="⭐ В список желаемого"
+                            onAction="#onAddToWishlist" styleClass="secondary-button"/>
+                </HBox>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

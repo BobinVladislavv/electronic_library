@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.library.client.controller.MainController">
+
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" styleClass="top-bar">
+            <padding>
+                <Insets top="10" right="15" bottom="10" left="15"/>
+            </padding>
+            <Label text="Электронная библиотека" styleClass="app-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="userLabel" text=""/>
+            <Button fx:id="manageButton" text="⚙ Управление" onAction="#onManage"/>
+            <Button text="Профиль" onAction="#onProfile"/>
+            <Button text="Мой список" onAction="#onWishlist"/>
+            <Button text="Выйти" onAction="#onLogout"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox spacing="8" prefWidth="240" styleClass="side-bar">
+            <padding>
+                <Insets top="15" right="15" bottom="15" left="15"/>
+            </padding>
+
+            <Label text="Поиск" styleClass="section-title"/>
+            <TextField fx:id="searchField" promptText="Название, автор..."/>
+            <Button text="Найти" onAction="#onSearch" maxWidth="Infinity" styleClass="primary-button"/>
+
+            <Separator/>
+
+            <Label text="Жанр:"/>
+            <ComboBox fx:id="genreCombo" maxWidth="Infinity"/>
+
+            <Label text="Год издания (от):"/>
+            <TextField fx:id="yearFromField" promptText="1800"/>
+
+            <Label text="Год издания (до):"/>
+            <TextField fx:id="yearToField" promptText="2100"/>
+
+            <Label text="Рейтинг от:"/>
+            <ComboBox fx:id="ratingCombo" maxWidth="Infinity"/>
+
+            <Separator/>
+
+            <Button text="Сбросить фильтры" onAction="#onReset" maxWidth="Infinity"
+                    styleClass="secondary-button"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox>
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+
+            <Label fx:id="statusLabel" text="Загрузка..." styleClass="status-label"/>
+
+            <TableView fx:id="booksTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colTitle" text="Название" prefWidth="250"/>
+                    <TableColumn fx:id="colAuthor" text="Автор" prefWidth="180"/>
+                    <TableColumn fx:id="colGenre" text="Жанр" prefWidth="120"/>
+                    <TableColumn fx:id="colYear" text="Год" prefWidth="70"/>
+                    <TableColumn fx:id="colRating" text="Рейтинг" prefWidth="90"/>
+                    <TableColumn fx:id="colFormat" text="Формат" prefWidth="70"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <padding>
+                    <Insets top="10"/>
+                </padding>
+                <Button text="Открыть карточку" onAction="#onOpenBook" styleClass="primary-button"/>
+                <Button text="В список желаемого" onAction="#onAddToWishlist"/>
+                <Button text="Читать" onAction="#onRead"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

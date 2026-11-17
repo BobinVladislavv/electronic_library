@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.library.client.controller.WishlistController"
+            styleClass="login-root">
+
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" styleClass="top-bar">
+            <padding>
+                <Insets top="10" right="15" bottom="10" left="15"/>
+            </padding>
+            <Label text="Мой список желаемого" styleClass="app-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Назад" onAction="#onBack"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="15" right="15" bottom="15" left="15"/>
+            </padding>
+
+            <Label fx:id="statusLabel" text="Загрузка..." styleClass="status-label"/>
+
+            <TableView fx:id="wishlistTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colTitle" text="Название" prefWidth="300"/>
+                    <TableColumn fx:id="colAuthor" text="Автор" prefWidth="200"/>
+                    <TableColumn fx:id="colGenre" text="Жанр" prefWidth="150"/>
+                    <TableColumn fx:id="colYear" text="Год" prefWidth="80"/>
+                </columns>
+            </TableView>
+
+            <Button text="Удалить из списка" onAction="#onRemove"/>
+        </VBox>
+    </center>
+</BorderPane>
