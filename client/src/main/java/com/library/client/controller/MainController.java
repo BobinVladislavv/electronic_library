@@ -4,6 +4,7 @@ import com.library.client.ClientApp;
 import com.library.client.api.ApiClient;
 import com.library.client.util.Session;
 import com.library.common.dto.EditionDto;
+import com.library.common.dto.GenreDto;
 import com.library.common.dto.PageResponse;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,14 +15,11 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
-import java.util.Arrays;
-import java.util.List;
-
 public class MainController {
 
     @FXML private Label userLabel;
     @FXML private TextField searchField;
-    @FXML private ComboBox<String> genreCombo;
+    @FXML private ComboBox<GenreDto> genreCombo;
     @FXML private TextField yearFromField;
     @FXML private TextField yearToField;
     @FXML private ComboBox<String> ratingCombo;
@@ -77,8 +75,15 @@ public class MainController {
             }
         });
 
-        genreCombo.getItems().add("Все жанры");
-        genreCombo.getSelectionModel().selectFirst();
+        genreCombo.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(GenreDto item, boolean empty){
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "Все жанры" : item.getName());
+            }
+        });
+        genreCombo.setButtonCell(genreCombo.getCellFactory().call(null));
+        loadGenres();
 
         ratingCombo.getItems().addAll("Не важно", "от 3", "от 4", "от 4.5");
         ratingCombo.getSelectionModel().selectFirst();
@@ -100,55 +105,12 @@ public class MainController {
     }
 
     private void loadBooks() {
-        statusLabel.setText("Загрузка книг...");
-
-        // Пока фильтры не применяем — берём все книги с сервера
-        Task<PageResponse<EditionDto>> task = new Task<>() {
-            @Override
-            protected PageResponse<EditionDto> call() throws Exception {
-                return ApiClient.getPage("/api/editions?size=50", EditionDto.class);
-            }
-        };
-
-
-        task.setOnSucceeded(e -> {
-            PageResponse<EditionDto> page = task.getValue();
-            books.setAll(page.content());
-            statusLabel.setText("Найдено книг: " + page.totalElements() +
-                    " (страница "+(page.number()+1) + " из "+ page.totalPages()+")");
-        });
-
-        task.setOnFailed(e -> {
-            Throwable ex = task.getException();
-            statusLabel.setText("Ошибка загрузки: " + (ex != null ? ex.getMessage() : "?"));
-            if (ex != null) ex.printStackTrace();
-        });
-
-        new Thread(task).start();
+        applyFilters();
     }
 
     @FXML
     private void onSearch() {
-        // Простая локальная фильтрация (серверный поиск — позже)
-        String query = searchField.getText().trim();
-        String path = query.isEmpty()
-                ? "/api/editions?size=50"
-                : "/api/editions?size=50&search="+urlEncode(query);
-
-        Task<PageResponse<EditionDto>> task = new Task<>() {
-            @Override
-            protected PageResponse<EditionDto> call() throws Exception {
-                return ApiClient.getPage(path, EditionDto.class);
-            }
-        };
-        task.setOnSucceeded(e -> {
-            PageResponse<EditionDto> page = task.getValue();
-            books.setAll(page.content());
-            statusLabel.setText("Найдено книг: " + page.totalElements());
-        });
-
-        task.setOnFailed(e -> statusLabel.setText("Ошибка: " + task.getException().getMessage()));
-        new Thread(task).start();
+        applyFilters();
     }
 
     @FXML
@@ -156,9 +118,9 @@ public class MainController {
         searchField.clear();
         yearFromField.clear();
         yearToField.clear();
-        genreCombo.getSelectionModel().selectFirst();
+        genreCombo.getSelectionModel().clearAndSelect(0);
         ratingCombo.getSelectionModel().selectFirst();
-        loadBooks();
+        applyFilters();
     }
 
     @FXML
@@ -273,5 +235,99 @@ public class MainController {
 
     private static String urlEncode(String s) {
         return java.net.URLEncoder.encode(s, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private void loadGenres() {
+        Task<GenreDto[]> task = new Task<>() {
+            @Override
+            protected GenreDto[] call() throws Exception {
+                return ApiClient.get("/api/genres", GenreDto[].class);
+            }
+        };
+        task.setOnSucceeded(e -> {
+            genreCombo.getItems().clear();
+            genreCombo.getItems().add(null);
+            genreCombo.getItems().addAll(task.getValue());
+            genreCombo.getSelectionModel().selectFirst();
+        });
+        task.setOnFailed(e->
+                statusLabel.setText("Ошибка загрузки жанров"));
+        new Thread(task).start();
+    }
+    private void applyFilters(){
+        String query = buildFilterQuery();
+        statusLabel.setText("Загрузка книг...");
+
+        Task<PageResponse<EditionDto>> task = new Task<>() {
+            @Override
+            protected PageResponse<EditionDto> call() throws Exception {
+                return ApiClient.getPage(query, EditionDto.class);
+            }
+        };
+
+
+        task.setOnSucceeded(e -> {
+            PageResponse<EditionDto> page = task.getValue();
+            books.setAll(page.content());
+            statusLabel.setText("Найдено книг: " + page.totalElements() +
+                    " (страница "+(page.number()+1) + " из "+ page.totalPages()+")");
+        });
+
+        task.setOnFailed(e -> {
+            Throwable ex = task.getException();
+            statusLabel.setText("Ошибка загрузки: " + (ex != null ? ex.getMessage() : "?"));
+            if (ex != null) ex.printStackTrace();
+        });
+        new Thread(task).start();
+    }
+
+    private String buildFilterQuery(){
+        StringBuilder sb = new StringBuilder("/api/editions?size=50");
+
+        String search = searchField.getText().trim();
+        if(!search.isEmpty()){
+            sb.append("&search=").append(urlEncode(search));
+        }
+
+        GenreDto genre = genreCombo.getValue();
+        if(genre != null)
+            sb.append("&genreId=").append(genre.getId());
+
+
+        Integer yf = parseIntOrNull(yearFromField.getText());
+        if(yf != null)
+            sb.append("&yearFrom=").append(yf);
+
+        Integer yt = parseIntOrNull(yearToField.getText());
+        if(yt != null)
+            sb.append("&yearTo=").append(yt);
+
+        Double minRating =parseMinRating(ratingCombo.getValue());
+        if(minRating != null)
+            sb.append("&minRating=").append(minRating);
+
+        return sb.toString();
+    }
+
+    private Integer parseIntOrNull(String s){
+        if(s == null || s.isBlank()) return null;
+        try{
+            return Integer.parseInt(s.trim());
+        } catch (NumberFormatException e)
+        {
+            return null;
+        }
+    }
+
+    private Double parseMinRating(String s){
+        if (s == null || s.equals("Не важно")) return null;
+        if(s.startsWith("от ")){
+            try{
+                return Double.parseDouble(s.substring(3).trim());
+            } catch (NumberFormatException e){
+                return null;
+            }
+        }
+        return null;
     }
 }
