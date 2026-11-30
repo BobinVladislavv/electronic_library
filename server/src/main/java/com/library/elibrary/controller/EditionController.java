@@ -3,6 +3,7 @@ package com.library.elibrary.controller;
 import com.library.common.dto.CreateEditionFullDto;
 import com.library.common.dto.EditionCreateDto;
 import com.library.common.dto.EditionDto;
+import com.library.elibrary.dto.EditionFilter;
 import com.library.elibrary.dto.FileDownloadInfo;
 import com.library.elibrary.service.EditionService;
 
@@ -11,6 +12,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,12 +37,21 @@ public class EditionController {
     private final EditionService editionService;
 
     @GetMapping
-    public List<EditionDto> getAll(
+    public Page<EditionDto> getAll(
             @RequestParam(required = false) String title,
-            @RequestParam(required = false) Long workId) {
-        if (workId != null) return editionService.findByWork(workId);
-        if (title != null && !title.isBlank()) return editionService.searchByTitle(title);
-        return editionService.findAll();
+            @RequestParam(required = false) Long workId,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long genreId,
+            @RequestParam(required = false) Integer yearFrom,
+            @RequestParam(required = false) Integer yearTo,
+            @RequestParam(required = false) Double minRating,
+            @RequestParam(defaultValue = "id")    String sortBy,
+            @RequestParam(defaultValue = "desc")  String direction,
+            @PageableDefault(size = 20)Pageable pageable)  {
+
+
+        EditionFilter filter = new EditionFilter(search, genreId, yearFrom, yearTo, minRating);
+        return editionService.findAll(filter, pageable, sortBy, direction);
     }
 
     @GetMapping("/{id}")

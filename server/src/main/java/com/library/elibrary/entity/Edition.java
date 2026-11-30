@@ -2,6 +2,7 @@ package com.library.elibrary.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Formula;
 
 import java.time.LocalDateTime;
 
@@ -33,6 +34,11 @@ public class Edition {
 
     private Integer pages;
 
+    @Formula("(SELECT AVG(r.score) FROM rating r WHERE r.edition_id = id)")
+    private Double averageRating;
+
+    @Formula("(SELECT COUNT(*) FROM rating r WHERE r.edition_id = id)")
+    private Long ratingCount;
     // ===== Файлы электронного издания =====
     @Column(name = "file_path", length = 500)
     private String filePath;

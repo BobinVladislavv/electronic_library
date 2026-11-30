@@ -3,6 +3,7 @@ package com.library.elibrary.service;
 import com.library.common.dto.CreateEditionFullDto;
 import com.library.common.dto.EditionCreateDto;
 import com.library.common.dto.EditionDto;
+import com.library.elibrary.dto.EditionFilter;
 import com.library.elibrary.dto.FileDownloadInfo;
 import com.library.elibrary.entity.Author;
 import com.library.elibrary.entity.Edition;
@@ -14,8 +15,14 @@ import com.library.elibrary.repository.EditionRepository;
 import com.library.elibrary.repository.RatingRepository;
 import com.library.elibrary.repository.WishlistRepository;
 import com.library.elibrary.repository.WorkRepository;
+import com.library.elibrary.repository.spec.EditionSpecifications;
 import com.library.elibrary.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -42,18 +49,25 @@ public class EditionService {
     private final GenreService genreService;
     private final WorkService workService;
 
-    public List<EditionDto> findAll() {
+    public Page<EditionDto> findAll(EditionFilter filter, Pageable page, String sortBy, String direction) {
+        Pageable pageable = PageRequest.of(
+                page.getPageNumber(),
+                page.getPageSize(),
+                buildSort(sortBy, direction)
+        );
+        Specification<Edition> spec = EditionSpecifications.build(filter);
+
         User me = currentUserService.getCurrentUserOrNull();
-        return editionRepository.findAllWithWork().stream()
+        return editionRepository.findAll(spec, pageable).map(e -> toDto(e, me));
+        /*return editionRepository.findAllWithWork().stream()
                 .map(e -> toDto(e, me))
-                .toList();
+                .toList();*/
     }
 
-    public List<EditionDto> findByWork(Long workId) {
+    public Page<EditionDto> findByWork(Long workId) {
         User me = currentUserService.getCurrentUserOrNull();
-        return editionRepository.findByWorkIdWithWork(workId).stream()
-                .map(e -> toDto(e, me))
-                .toList();
+        return editionRepository.findByWorkIdWithWork(workId)
+                .map(e -> toDto(e, me));
     }
 
     public List<EditionDto> searchByTitle(String title) {
@@ -242,9 +256,9 @@ public class EditionService {
         dto.setUploadDate(e.getUploadDate());
 
         // Рейтинг
-        Double avg = ratingRepository.avgScoreByEdition(e.getId());
+        Double avg = e.getAverageRating();
         dto.setAverageRating(avg == null ? 0.0 : Math.round(avg * 10.0) / 10.0);
-        dto.setRatingCount(ratingRepository.countByEditionId(e.getId()));
+        dto.setRatingCount(e.getRatingCount());
 
         // Персональные данные — только для авторизованных
         if (me != null) {
@@ -295,6 +309,26 @@ public class EditionService {
         e = editionRepository.save(e);
 
         return toDto(e, null);
+    }
+
+    private Sort buildSort(String sortBy, String direction){
+        if(sortBy == null || sortBy.isBlank()) return Sort.unsorted();
+
+        Sort.Direction dir = "desc".equalsIgnoreCase(direction)
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        String field = switch (sortBy){
+            case "title" -> "title";
+            case "author" -> "work.author.lastName";
+            case "year" -> "publishYear";
+            case "date" -> "uploadDate";
+            case "genre" -> "work.genre.name";
+            case "rating" -> "averageRating";
+            default -> "id";
+        };
+
+        return Sort.by(dir, field);
     }
     
 }
