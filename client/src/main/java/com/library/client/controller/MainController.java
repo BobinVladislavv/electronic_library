@@ -32,9 +32,15 @@ public class MainController {
     @FXML private TableColumn<EditionDto, Double> colRating;
     @FXML private TableColumn<EditionDto, String> colFormat;
 
-    private final ObservableList<EditionDto> books = FXCollections.observableArrayList();
     @FXML private Button manageButton;
+    @FXML private Button prevPageButton;
+    @FXML private Button nextPageButton;
+    @FXML private Label pageLabel;
 
+    private final ObservableList<EditionDto> books = FXCollections.observableArrayList();
+    private int currentPage = 0;
+    private int totalPages = 0;
+    private static final int PAGE_SIZE = 20;
     @FXML
     private void onManage() {
         try {
@@ -102,6 +108,31 @@ public class MainController {
         });
 
         loadBooks();
+        updatePaginationControls();
+    }
+
+    @FXML
+    private void onPrevPage()
+    {
+        if (currentPage >0)
+        {
+            currentPage--;
+            applyFilters();
+        }
+    }
+    @FXML
+    private void onNextPage(){
+        if(currentPage+1<totalPages){
+            currentPage++;
+            applyFilters();
+        }
+    }
+
+    private void updatePaginationControls() {
+        int displayCurrent = totalPages == 0 ? 0 : currentPage + 1;
+        pageLabel.setText("Стр. "+displayCurrent+" из "+totalPages);
+        prevPageButton.setDisable(currentPage<=0);
+        nextPageButton.setDisable(currentPage+1>=totalPages);
     }
 
     private void loadBooks() {
@@ -110,6 +141,7 @@ public class MainController {
 
     @FXML
     private void onSearch() {
+        currentPage=0;
         applyFilters();
     }
 
@@ -120,6 +152,7 @@ public class MainController {
         yearToField.clear();
         genreCombo.getSelectionModel().clearAndSelect(0);
         ratingCombo.getSelectionModel().selectFirst();
+        currentPage=0;
         applyFilters();
     }
 
@@ -255,13 +288,13 @@ public class MainController {
         new Thread(task).start();
     }
     private void applyFilters(){
-        String query = buildFilterQuery();
+        String url = buildFilterQuery();
         statusLabel.setText("Загрузка книг...");
 
         Task<PageResponse<EditionDto>> task = new Task<>() {
             @Override
             protected PageResponse<EditionDto> call() throws Exception {
-                return ApiClient.getPage(query, EditionDto.class);
+                return ApiClient.getPage(url, EditionDto.class);
             }
         };
 
@@ -269,8 +302,12 @@ public class MainController {
         task.setOnSucceeded(e -> {
             PageResponse<EditionDto> page = task.getValue();
             books.setAll(page.content());
-            statusLabel.setText("Найдено книг: " + page.totalElements() +
-                    " (страница "+(page.number()+1) + " из "+ page.totalPages()+")");
+
+            totalPages=page.totalPages();
+            currentPage=page.number();
+
+            statusLabel.setText("Найдено книг: " + page.totalElements());
+            updatePaginationControls();
         });
 
         task.setOnFailed(e -> {
@@ -282,7 +319,10 @@ public class MainController {
     }
 
     private String buildFilterQuery(){
-        StringBuilder sb = new StringBuilder("/api/editions?size=50");
+        StringBuilder sb = new StringBuilder("/api/editions");
+        sb.append("?page=").append(currentPage);
+        sb.append("&size=").append(PAGE_SIZE);
+        sb.append("&sortBy=id&direction=desc");
 
         String search = searchField.getText().trim();
         if(!search.isEmpty()){

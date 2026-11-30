@@ -73,6 +73,12 @@
                 </columns>
             </TableView>
 
+            <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 8 0 0 0;">
+                <Button fx:id="prevPageButton" text="← Назад" onAction="#onPrevPage"/>
+                <Label fx:id="pageLabel" text="Стр. 1 из 1" styleClass="status-label"/>
+                <Button fx:id="nextPageButton" text="Вперёд →" onAction="#onNextPage"/>
+            </HBox>
+
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <padding>
                     <Insets top="10"/>
