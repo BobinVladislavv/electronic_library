@@ -4,6 +4,7 @@ import com.library.client.ClientApp;
 import com.library.client.api.ApiClient;
 import com.library.client.util.Session;
 import com.library.common.dto.EditionDto;
+import com.library.common.dto.PageResponse;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
@@ -102,17 +103,19 @@ public class MainController {
         statusLabel.setText("Загрузка книг...");
 
         // Пока фильтры не применяем — берём все книги с сервера
-        Task<List<EditionDto>> task = new Task<>() {
+        Task<PageResponse<EditionDto>> task = new Task<>() {
             @Override
-            protected List<EditionDto> call() throws Exception {
-                EditionDto[] editions = ApiClient.get("/api/editions", EditionDto[].class);
-                return Arrays.asList(editions);
+            protected PageResponse<EditionDto> call() throws Exception {
+                return ApiClient.getPage("/api/editions?size=50", EditionDto.class);
             }
         };
 
+
         task.setOnSucceeded(e -> {
-            books.setAll(task.getValue());
-            statusLabel.setText("Найдено книг: " + books.size());
+            PageResponse<EditionDto> page = task.getValue();
+            books.setAll(page.content());
+            statusLabel.setText("Найдено книг: " + page.totalElements() +
+                    " (страница "+(page.number()+1) + " из "+ page.totalPages()+")");
         });
 
         task.setOnFailed(e -> {
@@ -127,27 +130,23 @@ public class MainController {
     @FXML
     private void onSearch() {
         // Простая локальная фильтрация (серверный поиск — позже)
-        String query = searchField.getText().trim().toLowerCase();
-        if (query.isEmpty()) {
-            loadBooks();
-            return;
-        }
-        Task<List<EditionDto>> task = new Task<>() {
+        String query = searchField.getText().trim();
+        String path = query.isEmpty()
+                ? "/api/editions?size=50"
+                : "/api/editions?size=50&search="+urlEncode(query);
+
+        Task<PageResponse<EditionDto>> task = new Task<>() {
             @Override
-            protected List<EditionDto> call() throws Exception {
-                EditionDto[] editions = ApiClient.get("/api/editions", EditionDto[].class);
-                return Arrays.stream(editions)
-                        .filter(e -> e.getTitle() != null
-                                && e.getTitle().toLowerCase().contains(query)
-                                || (e.getAuthorFullName() != null
-                                && e.getAuthorFullName().toLowerCase().contains(query)))
-                        .toList();
+            protected PageResponse<EditionDto> call() throws Exception {
+                return ApiClient.getPage(path, EditionDto.class);
             }
         };
         task.setOnSucceeded(e -> {
-            books.setAll(task.getValue());
-            statusLabel.setText("Найдено книг: " + books.size());
+            PageResponse<EditionDto> page = task.getValue();
+            books.setAll(page.content());
+            statusLabel.setText("Найдено книг: " + page.totalElements());
         });
+
         task.setOnFailed(e -> statusLabel.setText("Ошибка: " + task.getException().getMessage()));
         new Thread(task).start();
     }
@@ -270,5 +269,9 @@ public class MainController {
 
     private String nvl(Object o) {
         return o == null ? "—" : o.toString();
+    }
+
+    private static String urlEncode(String s) {
+        return java.net.URLEncoder.encode(s, java.nio.charset.StandardCharsets.UTF_8);
     }
 }

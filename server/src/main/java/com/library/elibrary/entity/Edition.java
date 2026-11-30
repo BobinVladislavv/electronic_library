@@ -34,7 +34,7 @@ public class Edition {
 
     private Integer pages;
 
-    @Formula("(SELECT AVG(r.score) FROM rating r WHERE r.edition_id = id)")
+    @Formula("(SELECT COALESCE(AVG(r.score), 0) FROM rating r WHERE r.edition_id = id)")
     private Double averageRating;
 
     @Formula("(SELECT COUNT(*) FROM rating r WHERE r.edition_id = id)")

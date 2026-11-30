@@ -3,6 +3,7 @@ package com.library.client.controller;
 import com.library.client.ClientApp;
 import com.library.client.api.ApiClient;
 import com.library.common.dto.EditionDto;
+import com.library.common.dto.PageResponse;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
@@ -65,16 +66,17 @@ public class AdminPanelController {
 
     private void loadEditions() {
         statusLabel.setText("Загрузка...");
-        Task<List<EditionDto>> task = new Task<>() {
+        Task<PageResponse<EditionDto>> task = new Task<>() {
             @Override
-            protected List<EditionDto> call() throws Exception {
-                EditionDto[] arr = ApiClient.get("/api/editions", EditionDto[].class);
-                return Arrays.asList(arr);
+            protected PageResponse<EditionDto> call() throws Exception {
+                return ApiClient.getPage("/api/editions?size=200&sortBy=id&direction=desc", EditionDto.class);
             }
         };
+
         task.setOnSucceeded(e -> {
-            editions.setAll(task.getValue());
-            statusLabel.setText("Всего изданий: " + editions.size());
+            PageResponse<EditionDto> page = task.getValue();
+            editions.setAll(page.content());
+            statusLabel.setText("Всего изданий: " + page.totalElements());
         });
         task.setOnFailed(e -> statusLabel.setText("Ошибка: " + task.getException().getMessage()));
         new Thread(task).start();

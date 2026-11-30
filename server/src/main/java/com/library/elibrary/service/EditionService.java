@@ -59,22 +59,6 @@ public class EditionService {
 
         User me = currentUserService.getCurrentUserOrNull();
         return editionRepository.findAll(spec, pageable).map(e -> toDto(e, me));
-        /*return editionRepository.findAllWithWork().stream()
-                .map(e -> toDto(e, me))
-                .toList();*/
-    }
-
-    public Page<EditionDto> findByWork(Long workId) {
-        User me = currentUserService.getCurrentUserOrNull();
-        return editionRepository.findByWorkIdWithWork(workId)
-                .map(e -> toDto(e, me));
-    }
-
-    public List<EditionDto> searchByTitle(String title) {
-        User me = currentUserService.getCurrentUserOrNull();
-        return editionRepository.searchByTitle(title).stream()
-                .map(e -> toDto(e, me))
-                .toList();
     }
 
     public EditionDto findById(Long id) {
