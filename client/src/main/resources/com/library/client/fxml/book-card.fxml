@@ -113,6 +113,7 @@
                             styleClass="primary-button"/>
                     <Button fx:id="wishlistButton" text="⭐ В список желаемого"
                             onAction="#onAddToWishlist" styleClass="secondary-button"/>
+                    <CheckBox fx:id="readCheckBox" text="✓ Прочитано" onAction="#onToggleRead"/>
                 </HBox>
             </VBox>
         </HBox>

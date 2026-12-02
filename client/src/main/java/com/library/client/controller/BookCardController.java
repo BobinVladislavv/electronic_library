@@ -46,9 +46,11 @@ public class BookCardController {
     @FXML private Button wishlistButton;
     @FXML private Button closeButton;
     @FXML private Label statusLabel;
+    @FXML private CheckBox readCheckBox;
 
     private EditionDto edition;
     private Short myRating;
+    private boolean currentReadStatus = false;
 
     /** Вызывается из MainController после загрузки FXML */
     public void setEdition(EditionDto edition) {
@@ -56,6 +58,7 @@ public class BookCardController {
         renderEdition();
         loadRatingStats();
         loadCover();
+        loadReadStatus();
     }
 
     private void renderEdition() {
@@ -270,6 +273,55 @@ public class BookCardController {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    @FXML
+    private void onToggleRead(){
+        boolean newValue = readCheckBox.isSelected();
+        if(newValue == currentReadStatus) return;
+
+        readCheckBox.setDisable(true);
+        statusLabel.setText(newValue ? "Отметка как прочитано..." : "Снятие отметки...");
+
+        Task<Void> task = new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                if(newValue)
+                    ApiClient.post("/api/reading/"+edition.getId(), null, Void.class);
+                else
+                    ApiClient.delete("/api/reading/"+edition.getId());
+                return null;
+            }
+        };
+
+        task.setOnSucceeded(e ->{
+            currentReadStatus=newValue;
+            readCheckBox.setDisable(false);
+            statusLabel.setText(newValue ? "Книга отмечена как прочитанная" : "Отметка снята");
+        });
+
+        task.setOnFailed(e -> {
+            readCheckBox.setSelected(currentReadStatus);
+            readCheckBox.setDisable(false);
+            statusLabel.setText("Ошибка: " + task.getException().getMessage());
+        });
+        new Thread(task).start();
+    }
+
+    private void loadReadStatus(){
+        Task<Boolean> task = new Task<Boolean>() {
+            @Override
+            protected Boolean call() throws Exception {
+                return ApiClient.get("/api/reading/"+edition.getId()+"/status", Boolean.class);
+            }
+        };
+
+        task.setOnSucceeded(e ->{
+            currentReadStatus = Boolean.TRUE.equals(task.getValue());
+            readCheckBox.setSelected(currentReadStatus);
+        });
+        task.setOnFailed(e -> readCheckBox.setDisable(true));
+        new Thread(task).start();
     }
 
     private String nvl(Object o) {
