@@ -4,6 +4,8 @@ import com.library.common.dto.WishlistItemDto;
 import com.library.elibrary.entity.Edition;
 import com.library.elibrary.entity.User;
 import com.library.elibrary.entity.WishlistItem;
+import com.library.elibrary.exception.BadRequestException;
+import com.library.elibrary.exception.ResourceNotFoundException;
 import com.library.elibrary.repository.EditionRepository;
 import com.library.elibrary.repository.WishlistRepository;
 import com.library.elibrary.security.CurrentUserService;
@@ -35,11 +37,11 @@ public class WishlistService {
         User user = currentUserService.getCurrentUser();
 
         if (wishlistRepository.existsByUserIdAndEditionId(user.getId(), editionId)) {
-            throw new RuntimeException("Издание уже в списке желаемого");
+            throw new BadRequestException("Издание уже в списке желаемого");
         }
 
         Edition edition = editionRepository.findById(editionId)
-                .orElseThrow(() -> new RuntimeException("Издание не найдено: id=" + editionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Издание не найдено: id=" + editionId));
 
         WishlistItem item = new WishlistItem();
         item.setUser(user);
@@ -54,7 +56,7 @@ public class WishlistService {
     public void remove(Long editionId) {
         User user = currentUserService.getCurrentUser();
         if (!wishlistRepository.existsByUserIdAndEditionId(user.getId(), editionId)) {
-            throw new RuntimeException("Издания нет в списке желаемого");
+            throw new BadRequestException("Издания нет в списке желаемого");
         }
         wishlistRepository.deleteByUserIdAndEditionId(user.getId(), editionId);
     }

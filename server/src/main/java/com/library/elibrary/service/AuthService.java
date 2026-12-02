@@ -4,6 +4,8 @@ import com.library.common.dto.AuthResponse;
 import com.library.common.dto.LoginRequest;
 import com.library.common.dto.RegisterRequest;
 import com.library.elibrary.entity.User;
+import com.library.elibrary.exception.BadRequestException;
+import com.library.elibrary.exception.ResourceNotFoundException;
 import com.library.elibrary.repository.UserRepository;
 import com.library.elibrary.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +31,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest req) {
         if (userRepository.existsByLogin(req.getLogin())) {
-            throw new RuntimeException("Логин уже занят: " + req.getLogin());
+            throw new BadRequestException("Логин уже занят: " + req.getLogin());
         }
 
         User user = new User();
@@ -53,7 +55,7 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(req.getLogin(), req.getPassword()));
 
         User user = userRepository.findByLogin(req.getLogin())
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
 
         return buildAuthResponse(user);
     }

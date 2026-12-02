@@ -6,6 +6,8 @@ import com.library.common.dto.RatingStatsDto;
 import com.library.elibrary.entity.Edition;
 import com.library.elibrary.entity.Rating;
 import com.library.elibrary.entity.User;
+import com.library.elibrary.exception.BadRequestException;
+import com.library.elibrary.exception.ResourceNotFoundException;
 import com.library.elibrary.repository.EditionRepository;
 import com.library.elibrary.repository.RatingRepository;
 import com.library.elibrary.security.CurrentUserService;
@@ -30,7 +32,7 @@ public class RatingService {
     public RatingDto rate(Long editionId, RatingRequest req) {
         User user = currentUserService.getCurrentUser();
         Edition edition = editionRepository.findById(editionId)
-                .orElseThrow(() -> new RuntimeException("Издание не найдено: id=" + editionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Издание не найдено: id=" + editionId));
 
         Rating rating = ratingRepository.findByUserIdAndEditionId(user.getId(), editionId)
                 .orElse(null);
@@ -56,7 +58,7 @@ public class RatingService {
     public void deleteMyRating(Long editionId) {
         User user = currentUserService.getCurrentUser();
         if (!ratingRepository.existsByUserIdAndEditionId(user.getId(), editionId)) {
-            throw new RuntimeException("Оценки нет");
+            throw new BadRequestException("Оценки нет");
         }
         ratingRepository.deleteByUserIdAndEditionId(user.getId(), editionId);
     }

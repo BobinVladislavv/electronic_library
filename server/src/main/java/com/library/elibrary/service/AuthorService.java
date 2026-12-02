@@ -2,6 +2,7 @@ package com.library.elibrary.service;
 
 import com.library.common.dto.AuthorDto;
 import com.library.elibrary.entity.Author;
+import com.library.elibrary.exception.ResourceNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import com.library.elibrary.repository.AuthorRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +30,7 @@ public class AuthorService {
 
     public AuthorDto findById(Long id) {
         Author author = authorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Автор не найден: id=" + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Автор не найден: id=" + id));
         return toDto(author);
     }
 

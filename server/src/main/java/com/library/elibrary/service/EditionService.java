@@ -11,6 +11,7 @@ import com.library.elibrary.entity.Genre;
 import com.library.elibrary.entity.Rating;
 import com.library.elibrary.entity.User;
 import com.library.elibrary.entity.Work;
+import com.library.elibrary.exception.ResourceNotFoundException;
 import com.library.elibrary.repository.EditionRepository;
 import com.library.elibrary.repository.RatingRepository;
 import com.library.elibrary.repository.WishlistRepository;
@@ -63,7 +64,7 @@ public class EditionService {
 
     public EditionDto findById(Long id) {
         Edition e = editionRepository.findByIdWithWork(id)
-                .orElseThrow(() -> new RuntimeException("Издание не найдено: id=" + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Издание не найдено: id=" + id));
         User me = currentUserService.getCurrentUserOrNull();
         return toDto(e, me);
     }
@@ -71,7 +72,7 @@ public class EditionService {
     @Transactional
     public EditionDto create(EditionCreateDto dto) {
         Work work = workRepository.findById(dto.getWorkId())
-                .orElseThrow(() -> new RuntimeException("Произведение не найдено: id=" + dto.getWorkId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Произведение не найдено: id=" + dto.getWorkId()));
 
         Edition e = new Edition();
         e.setWork(work);
@@ -93,7 +94,7 @@ public class EditionService {
     @Transactional
     public void delete(Long id) {
         if (!editionRepository.existsById(id)) {
-            throw new RuntimeException("Издание не найдено: id=" + id);
+            throw new ResourceNotFoundException("Издание не найдено: id=" + id);
         }
         editionRepository.deleteById(id);
     }
@@ -101,7 +102,7 @@ public class EditionService {
     @Transactional
     public EditionDto updateFull(Long editionId, CreateEditionFullDto dto) {
         Edition e = editionRepository.findById(editionId)
-                .orElseThrow(() -> new RuntimeException("Издание не найдено: id=" + editionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Издание не найдено: id=" + editionId));
 
         // 1. Автор — найти или создать
         Author author = authorService.findOrCreate(
@@ -139,7 +140,7 @@ public class EditionService {
     @Transactional
     public EditionDto uploadBookFile(Long editionId, MultipartFile file) throws IOException {
         Edition e = editionRepository.findById(editionId)
-                .orElseThrow(() -> new RuntimeException("Издание не найдено: id=" + editionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Издание не найдено: id=" + editionId));
 
         // Удалить старый файл, если был
         if (e.getFilePath() != null) {
@@ -158,7 +159,7 @@ public class EditionService {
     @Transactional
     public EditionDto uploadCover(Long editionId, MultipartFile file) throws IOException {
         Edition e = editionRepository.findById(editionId)
-                .orElseThrow(() -> new RuntimeException("Издание не найдено: id=" + editionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Издание не найдено: id=" + editionId));
 
         if (e.getCoverPath() != null) {
             fileStorageService.deleteCover(e.getCoverPath());
@@ -173,15 +174,15 @@ public class EditionService {
 
     public FileDownloadInfo downloadBook(Long editionId) {
         Edition e = editionRepository.findById(editionId)
-                .orElseThrow(() -> new RuntimeException("Издание не найдено: id=" + editionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Издание не найдено: id=" + editionId));
 
         if (e.getFilePath() == null) {
-            throw new RuntimeException("Файл не загружен для издания id=" + editionId);
+            throw new ResourceNotFoundException("Файл не загружен для издания id=" + editionId);
         }
 
         Path path = fileStorageService.resolveBookPath(e.getFilePath());
         if (!Files.exists(path)) {
-            throw new RuntimeException("Файл отсутствует на диске: " + e.getFilePath());
+            throw new ResourceNotFoundException("Файл отсутствует на диске: " + e.getFilePath());
         }
 
         String downloadName = e.getTitle() + "." + e.getFileFormat().toLowerCase();
@@ -190,15 +191,15 @@ public class EditionService {
 
     public FileDownloadInfo downloadCover(Long editionId) {
         Edition e = editionRepository.findById(editionId)
-                .orElseThrow(() -> new RuntimeException("Издание не найдено: id=" + editionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Издание не найдено: id=" + editionId));
 
         if (e.getCoverPath() == null) {
-            throw new RuntimeException("Обложка не загружена");
+            throw new ResourceNotFoundException("Обложка не загружена");
         }
 
         Path path = fileStorageService.resolveCoverPath(e.getCoverPath());
         if (!Files.exists(path)) {
-            throw new RuntimeException("Обложка отсутствует на диске");
+            throw new ResourceNotFoundException("Обложка отсутствует на диске");
         }
 
         String ext = e.getCoverPath().substring(e.getCoverPath().lastIndexOf('.'));

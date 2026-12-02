@@ -4,6 +4,7 @@ import com.library.common.dto.WorkDto;
 import com.library.elibrary.entity.Author;
 import com.library.elibrary.entity.Genre;
 import com.library.elibrary.entity.Work;
+import com.library.elibrary.exception.ResourceNotFoundException;
 import com.library.elibrary.repository.AuthorRepository;
 import com.library.elibrary.repository.GenreRepository;
 import com.library.elibrary.repository.WorkRepository;
@@ -32,7 +33,7 @@ public List<WorkDto> searchByTitle(String title) {
 
     public WorkDto findById(Long id) {
         Work work = workRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Произведение не найдено: id=" + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Произведение не найдено: id=" + id));
         return toDto(work);
     }
 
