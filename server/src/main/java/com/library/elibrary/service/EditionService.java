@@ -5,12 +5,7 @@ import com.library.common.dto.EditionCreateDto;
 import com.library.common.dto.EditionDto;
 import com.library.elibrary.dto.EditionFilter;
 import com.library.elibrary.dto.FileDownloadInfo;
-import com.library.elibrary.entity.Author;
-import com.library.elibrary.entity.Edition;
-import com.library.elibrary.entity.Genre;
-import com.library.elibrary.entity.Rating;
-import com.library.elibrary.entity.User;
-import com.library.elibrary.entity.Work;
+import com.library.elibrary.entity.*;
 import com.library.elibrary.exception.ResourceNotFoundException;
 import com.library.elibrary.repository.EditionRepository;
 import com.library.elibrary.repository.RatingRepository;
@@ -32,7 +27,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -58,8 +54,35 @@ public class EditionService {
         );
         Specification<Edition> spec = EditionSpecifications.build(filter);
 
+        Page<Edition> editionsPage = editionRepository.findAll(spec, pageable);
+        List<Edition> content = editionsPage.getContent();
+
+        if(content.isEmpty())
+            return editionsPage.map(e -> toDto(e, null));
+
+        List<Long> editionIds = content.stream().map(Edition::getId).toList();
+
         User me = currentUserService.getCurrentUserOrNull();
-        return editionRepository.findAll(spec, pageable).map(e -> toDto(e, me));
+        Map<Long, Short> myRatingMap = new HashMap<>();
+        Set<Long> wishlistSet = new HashSet<>();
+
+        if (me != null)
+        {
+            List<Rating> myRatings = ratingRepository.findByUserIdAndEditionIds(me.getId(), editionIds);
+            myRatingMap = myRatings.stream()
+                    .collect(Collectors.toMap(
+                            r -> r.getEdition().getId(),
+                            Rating::getScore
+                    ));
+
+            List<Long> wishlistIds = wishlistRepository.findEditionIdsInWishlist(me.getId(), editionIds);
+            wishlistSet = new HashSet<>(wishlistIds);
+        }
+
+        final Map<Long, Short> finalRatingMap = myRatingMap;
+        final Set<Long> finalWishlistSet = wishlistSet;
+
+        return editionsPage.map(e -> toDto(e, me, finalRatingMap, finalWishlistSet));
     }
 
     public EditionDto findById(Long id) {
@@ -257,6 +280,51 @@ public class EditionService {
 
         return dto;
     }
+
+    private EditionDto toDto(Edition e, User me, Map<Long, Short> rMap, Set<Long> wSet) {
+        EditionDto dto = new EditionDto();
+        dto.setId(e.getId());
+        if (e.getWork() != null) {
+            dto.setWorkId(e.getWork().getId());
+            dto.setWorkTitle(e.getWork().getTitle());
+            dto.setDescription(e.getWork().getDescription());
+            if (e.getWork().getAuthor() != null) {
+                var a = e.getWork().getAuthor();
+                StringBuilder sb = new StringBuilder(a.getLastName());
+                if (a.getFirstName() != null) sb.append(" ").append(a.getFirstName());
+                if (a.getMiddleName() != null) sb.append(" ").append(a.getMiddleName());
+                dto.setAuthorFullName(sb.toString());
+            }
+            if (e.getWork().getGenre() != null) {
+                dto.setGenreName(e.getWork().getGenre().getName());
+            }
+        }
+        dto.setTitle(e.getTitle());
+        dto.setPublisher(e.getPublisher());
+        dto.setPublishYear(e.getPublishYear());
+        dto.setIsbn(e.getIsbn());
+        dto.setPages(e.getPages());
+        dto.setFileFormat(e.getFileFormat());
+        dto.setFileSize(e.getFileSize());
+        dto.setCoverPath(e.getCoverPath());
+        dto.setUploadDate(e.getUploadDate());
+
+        // Рейтинг
+        Double avg = e.getAverageRating();
+        dto.setAverageRating(avg == null ? 0.0 : Math.round(avg * 10.0) / 10.0);
+        dto.setRatingCount(e.getRatingCount());
+
+        // Персональные данные — только для авторизованных
+        if (me != null) {
+            dto.setMyRating(rMap.get(e.getId()));
+            dto.setInWishlist(wSet.contains((e.getId())));
+        } else {
+            dto.setInWishlist(false);
+        }
+
+        return dto;
+    }
+
     @Transactional
     public EditionDto createFull(CreateEditionFullDto dto) {
         // 1. Автор — найти или создать

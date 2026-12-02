@@ -33,5 +33,9 @@ public interface WishlistRepository extends JpaRepository<WishlistItem, Long> {
        "FROM WishlistItem w " +
        "GROUP BY w.edition.id " +
        "ORDER BY COUNT(w) DESC")
-List<Object[]> topByWishlistCount();
+    List<Object[]> topByWishlistCount();
+
+    @Query("SELECT w.edition.id FROM WishlistItem w " +
+            "WHERE w.user.id = :userId AND w.edition.id IN :editionIds")
+    List<Long> findEditionIdsInWishlist(@Param("userId")Long userId, @Param("editionIds") List<Long> editionIds);
 }

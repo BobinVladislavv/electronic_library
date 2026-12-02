@@ -33,18 +33,22 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
        "FROM Rating r " +
        "GROUP BY r.edition.id " +
        "HAVING COUNT(r) > 0")
-List<Object[]> aggregateByEdition();
+    List<Object[]> aggregateByEdition();
 
-@Query("SELECT r.edition.id, AVG(r.score) " +
-       "FROM Rating r " +
-       "GROUP BY r.edition.id " +
-       "HAVING COUNT(r) >= :minCount " +
-       "ORDER BY AVG(r.score) DESC")
-List<Object[]> topByAverageScore(@Param("minCount") long minCount);
+    @Query("SELECT r.edition.id, AVG(r.score) " +
+           "FROM Rating r " +
+           "GROUP BY r.edition.id " +
+           "HAVING COUNT(r) >= :minCount " +
+           "ORDER BY AVG(r.score) DESC")
+    List<Object[]> topByAverageScore(@Param("minCount") long minCount);
 
-@Query("SELECT r.edition.id, COUNT(r) " +
-       "FROM Rating r " +
-       "GROUP BY r.edition.id " +
-       "ORDER BY COUNT(r) DESC")
-List<Object[]> topByRatingCount();
+    @Query("SELECT r.edition.id, COUNT(r) " +
+           "FROM Rating r " +
+           "GROUP BY r.edition.id " +
+           "ORDER BY COUNT(r) DESC")
+    List<Object[]> topByRatingCount();
+
+    @Query("SELECT r FROM Rating r " +
+            "WHERE r.user.id = :userId AND r.edition.id IN :editionIds")
+    List<Rating> findByUserIdAndEditionIds(@Param("userId") Long userId, @Param("editionIds") List<Long> editionIds);
 }
