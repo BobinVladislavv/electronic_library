@@ -33,4 +33,6 @@ public class EditionDto {
 
     // Wishlist
     private Boolean inWishlist;
+
+    private Boolean read;
 }

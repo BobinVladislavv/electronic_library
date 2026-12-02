@@ -7,10 +7,7 @@ import com.library.elibrary.dto.EditionFilter;
 import com.library.elibrary.dto.FileDownloadInfo;
 import com.library.elibrary.entity.*;
 import com.library.elibrary.exception.ResourceNotFoundException;
-import com.library.elibrary.repository.EditionRepository;
-import com.library.elibrary.repository.RatingRepository;
-import com.library.elibrary.repository.WishlistRepository;
-import com.library.elibrary.repository.WorkRepository;
+import com.library.elibrary.repository.*;
 import com.library.elibrary.repository.spec.EditionSpecifications;
 import com.library.elibrary.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +36,7 @@ public class EditionService {
     private final WorkRepository workRepository;
     private final RatingRepository ratingRepository;
     private final WishlistRepository wishlistRepository;
+    private final ReadingHistoryRepository readingHistoryRepository;
     private final CurrentUserService currentUserService;
     private final FileStorageService fileStorageService;
 
@@ -65,6 +63,7 @@ public class EditionService {
         User me = currentUserService.getCurrentUserOrNull();
         Map<Long, Short> myRatingMap = new HashMap<>();
         Set<Long> wishlistSet = new HashSet<>();
+        Set<Long> readSet = new HashSet<>();
 
         if (me != null)
         {
@@ -77,12 +76,16 @@ public class EditionService {
 
             List<Long> wishlistIds = wishlistRepository.findEditionIdsInWishlist(me.getId(), editionIds);
             wishlistSet = new HashSet<>(wishlistIds);
+
+            List<Long> readIds = readingHistoryRepository.findReadEditionIds(me.getId(), editionIds);
+            readSet = new HashSet<>(readIds);
         }
 
         final Map<Long, Short> finalRatingMap = myRatingMap;
         final Set<Long> finalWishlistSet = wishlistSet;
+        final Set<Long> finalReadSet = readSet;
 
-        return editionsPage.map(e -> toDto(e, me, finalRatingMap, finalWishlistSet));
+        return editionsPage.map(e -> toDto(e, me, finalRatingMap, finalWishlistSet, finalReadSet));
     }
 
     public EditionDto findById(Long id) {
@@ -274,14 +277,18 @@ public class EditionService {
                     .map(Rating::getScore).orElse(null);
             dto.setMyRating(my);
             dto.setInWishlist(wishlistRepository.existsByUserIdAndEditionId(me.getId(), e.getId()));
+            dto.setRead(readingHistoryRepository.existsByUserIdAndEditionId(me.getId(), e.getId()));
         } else {
             dto.setInWishlist(false);
+            dto.setRead(false);
         }
 
         return dto;
     }
 
-    private EditionDto toDto(Edition e, User me, Map<Long, Short> rMap, Set<Long> wSet) {
+    private EditionDto toDto(Edition e, User me,
+                             Map<Long, Short> rMap,
+                             Set<Long> wSet, Set<Long> rhSet) {
         EditionDto dto = new EditionDto();
         dto.setId(e.getId());
         if (e.getWork() != null) {
@@ -318,8 +325,10 @@ public class EditionService {
         if (me != null) {
             dto.setMyRating(rMap.get(e.getId()));
             dto.setInWishlist(wSet.contains((e.getId())));
+            dto.setRead(rhSet.contains(e.getId()));
         } else {
             dto.setInWishlist(false);
+            dto.setRead(false);
         }
 
         return dto;

@@ -48,6 +48,8 @@ public class MainController {
     @FXML private Button prevPageButton;
     @FXML private Button nextPageButton;
     @FXML private Label pageLabel;
+    @FXML private TableColumn<EditionDto, Boolean> colRead;
+    @FXML private CheckBox readCheckBox;
 
     private final ObservableList<EditionDto> books = FXCollections.observableArrayList();
     private int currentPage = 0;
@@ -73,12 +75,27 @@ public class MainController {
         manageButton.setVisible(Session.canManageCatalog());
         manageButton.setManaged(Session.canManageCatalog());
 
+        colRead.setCellValueFactory(new PropertyValueFactory<>("read"));
         colTitle.setCellValueFactory(new PropertyValueFactory<>("title"));
         colAuthor.setCellValueFactory(new PropertyValueFactory<>("authorFullName"));
         colGenre.setCellValueFactory(new PropertyValueFactory<>("genreName"));
         colYear.setCellValueFactory(new PropertyValueFactory<>("publishYear"));
         colRating.setCellValueFactory(new PropertyValueFactory<>("averageRating"));
         colFormat.setCellValueFactory(new PropertyValueFactory<>("fileFormat"));
+
+        // Кастомный рендер: показываем ✓ только если true, иначе пусто
+        colRead.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Boolean item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || !item) {
+                    setText("");
+                } else {
+                    setText("✓");
+                    setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold; -fx-font-size: 16px;");
+                }
+            }
+        });
 
         // Красивый рендер рейтинга со звёздами
         colRating.setCellFactory(col -> new TableCell<>() {
@@ -118,6 +135,19 @@ public class MainController {
             });
             return row;
         });
+
+        // Синхронизация чекбокса при выборе строки в таблице
+        booksTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            if (newSel != null) {
+                boolean isRead = Boolean.TRUE.equals(newSel.getRead());
+                readCheckBox.setSelected(isRead);
+                readCheckBox.setDisable(false);
+            } else {
+                readCheckBox.setSelected(false);
+                readCheckBox.setDisable(true);
+            }
+        });
+        readCheckBox.setDisable(true);
 
         loadBooks();
         updatePaginationControls();
@@ -303,6 +333,47 @@ public class MainController {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    @FXML
+    private void onToggleRead(){
+        EditionDto edition = booksTable.getSelectionModel().getSelectedItem();
+        if (edition == null) {
+            showInfo("Выберите книгу");
+            return;
+        }
+        boolean newValue = readCheckBox.isSelected();
+        Boolean currentValue = edition.getRead();
+
+        if(currentValue != null && newValue == currentValue) return;
+
+        readCheckBox.setDisable(true);
+        statusLabel.setText(newValue ? "Отметка как прочитано..." : "Снятие отметки...");
+
+        Task<Void> task = new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                if(newValue)
+                    ApiClient.post("/api/reading/"+edition.getId(), null, Void.class);
+                else
+                    ApiClient.delete("/api/reading/"+edition.getId());
+                return null;
+            }
+        };
+
+        task.setOnSucceeded(e ->{
+            edition.setRead(newValue);
+            booksTable.refresh();
+            readCheckBox.setDisable(false);
+            statusLabel.setText(newValue ? "Книга отмечена как прочитанная" : "Отметка снята");
+        });
+
+        task.setOnFailed(e -> {
+            readCheckBox.setSelected(Boolean.TRUE.equals(currentValue));
+            readCheckBox.setDisable(false);
+            statusLabel.setText("Ошибка: " + task.getException().getMessage());
+        });
+        new Thread(task).start();
     }
 
     private void showInfo(String msg) {

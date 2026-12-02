@@ -64,6 +64,7 @@
 
             <TableView fx:id="booksTable" VBox.vgrow="ALWAYS">
                 <columns>
+                    <TableColumn fx:id="colRead" text="" prefWidth="40" style="-fx-alignment: CENTER;"/>
                     <TableColumn fx:id="colTitle" text="Название" prefWidth="250"/>
                     <TableColumn fx:id="colAuthor" text="Автор" prefWidth="180"/>
                     <TableColumn fx:id="colGenre" text="Жанр" prefWidth="120"/>
@@ -86,6 +87,7 @@
                 <Button text="Открыть карточку" onAction="#onOpenBook" styleClass="primary-button"/>
                 <Button text="В список желаемого" onAction="#onAddToWishlist"/>
                 <Button text="Читать" onAction="#onRead"/>
+                <CheckBox fx:id="readCheckBox" text="Прочитано" onAction="#onToggleRead"/>
             </HBox>
         </VBox>
     </center>
