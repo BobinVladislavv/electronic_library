@@ -78,7 +78,7 @@ public class AdminPanelController {
             editions.setAll(page.content());
             statusLabel.setText("Всего изданий: " + page.totalElements());
         });
-        task.setOnFailed(e -> statusLabel.setText("Ошибка: " + task.getException().getMessage()));
+        task.setOnFailed(e -> statusLabel.setText(extractErrorMessage(task.getException())));
         new Thread(task).start();
     }
 
@@ -126,7 +126,10 @@ public class AdminPanelController {
             statusLabel.setText("Издание удалено");
             loadEditions();
         });
-        task.setOnFailed(e -> statusLabel.setText("Ошибка удаления: " + task.getException().getMessage()));
+        task.setOnFailed(e -> {
+            statusLabel.setText("Ошибка удаления");
+            showInfo(extractErrorMessage(task.getException()));
+        });
         new Thread(task).start();
     }
 
@@ -174,5 +177,12 @@ public class AdminPanelController {
         Alert alert = new Alert(Alert.AlertType.INFORMATION, msg, ButtonType.OK);
         alert.setHeaderText(null);
         alert.showAndWait();
+    }
+
+    private String extractErrorMessage(Throwable ex) {
+        if (ex instanceof ApiClient.ApiException apiEx) {
+            return "Ошибка сервера (" + apiEx.getStatusCode() + ")";
+        }
+        return ex != null ? ex.getMessage() : "Неизвестная ошибка";
     }
 }
