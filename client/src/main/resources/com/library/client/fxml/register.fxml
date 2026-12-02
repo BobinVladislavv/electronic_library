@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.library.client.controller.RegisterController"
+      alignment="CENTER"
+      spacing="12"
+      styleClass="register-root">
+
+    <padding>
+        <Insets top="40" right="50" bottom="40" left="50"/>
+    </padding>
+
+    <Label text="Электронная библиотека" styleClass="title"/>
+    <Label text="Регистрация пользователя" styleClass="subtitle"/>
+
+    <VBox spacing="4">
+        <Label text="Фамилия:"/>
+        <TextField fx:id="lastNameField" promptText="Введите фамилию"/>
+
+        <Label text="Имя:"/>
+        <TextField fx:id="firstNameField" promptText="Введите имя"/>
+
+        <Label text="Отчество (необязательно):"/>
+        <TextField fx:id="middleNameField" promptText="Введите отчество"/>
+    </VBox>
+
+
+    <VBox spacing="4">
+        <Label text="Год рождения:"/>
+        <TextField fx:id="birthDayField" promptText="Введите год рождения"/>
+    </VBox>
+
+
+    <VBox spacing="4">
+        <Label text="Номер телефона (необязательно):"/>
+        <TextField fx:id="phoneField" promptText="Введите номер телефона"/>
+    </VBox>
+
+    <VBox spacing="4">
+        <Label text="Логин:"/>
+        <TextField fx:id="loginField" promptText="Введите логин"/>
+    </VBox>
+
+    <VBox spacing="4">
+        <Label text="Пароль:"/>
+        <PasswordField fx:id="passwordField" promptText="Введите пароль"/>
+    </VBox>
+
+    <VBox spacing="4">
+        <Label text="Подтвердите пароль:"/>
+        <PasswordField fx:id="confirmPasswordField" promptText="Введите пароль ещё раз"/>
+    </VBox>
+
+    <Label fx:id="errorLabel" styleClass="error-label" text=""/>
+
+    <HBox spacing="10" alignment="CENTER">
+        <Button text="Зарегистрироваться" onAction="#onRegister" defaultButton="true" styleClass="primary-button"/>
+        <Button text="Уже зарегистрированы?" onAction="#onBack" styleClass="secondary-button"/>
+
+        <ProgressIndicator fx:id="progress" visible="false" maxWidth="30" maxHeight="30"/>
+    </HBox>
+
+</VBox>

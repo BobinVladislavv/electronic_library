@@ -7,7 +7,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
 
 public class LoginController {
 
@@ -57,12 +56,7 @@ public class LoginController {
 
     @FXML
     private void onRegister() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Регистрация");
-        alert.setHeaderText("Регистрация нового читателя");
-        alert.setContentText("Откройте Swagger UI для регистрации:\n" +
-                "http://localhost:8080/swagger-ui.html");
-        alert.showAndWait();
+        openRegisterWindow();
     }
 
     private void showError(String message) {
@@ -78,6 +72,18 @@ public class LoginController {
         } catch (Exception e) {
             e.printStackTrace();
             showError("Не удалось открыть главный экран: " + e.getMessage());
+        }
+    }
+
+    private void openRegisterWindow(){
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    ClientApp.class.getResource("/com/library/client/fxml/register.fxml"));
+            Parent root = loader.load();
+            ClientApp.setScene(root, "Электронная библиотека — Регистрация", 600, 800, true);
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Не удалось открыть экран регистрации: " + e.getMessage());
         }
     }
 }
