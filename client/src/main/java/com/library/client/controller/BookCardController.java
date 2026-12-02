@@ -3,6 +3,7 @@ package com.library.client.controller;
 import com.library.client.ClientApp;
 import com.library.client.api.ApiClient;
 import com.library.client.api.FileApi;
+import com.library.client.util.FileOpener;
 import com.library.client.util.Session;
 import com.library.common.dto.EditionDto;
 import com.library.common.dto.RatingDto;
@@ -221,7 +222,7 @@ public class BookCardController {
         task.setOnSucceeded(e -> {
             Path file = task.getValue();
             statusLabel.setText("Файл скачан: " + file.getFileName());
-            openFile(file);
+            statusLabel.setText(FileOpener.openFile(file));
         });
 
         task.setOnFailed(e -> {
@@ -234,58 +235,6 @@ public class BookCardController {
         });
 
         new Thread(task).start();
-    }
-
-    /**
-     * Открывает файл системной программой.
-     * Если не удалось — предлагает сохранить в выбранную папку.
-     */
-    private void openFile(Path file) {
-        // Сначала пробуем Desktop.open() — откроет в системном просмотрщике PDF
-        try {
-            if (java.awt.Desktop.isDesktopSupported()) {
-                java.awt.Desktop desktop = java.awt.Desktop.getDesktop();
-                if (desktop.isSupported(java.awt.Desktop.Action.OPEN)) {
-                    desktop.open(file.toFile());
-                    return;
-                }
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-
-        // Если Desktop не сработал — предлагаем сохранить файл вручную
-        askSaveAs(file);
-    }
-
-    /**
-     * Диалог «Сохранить как» — если не удалось открыть файл напрямую.
-     */
-    private void askSaveAs(Path source) {
-        javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
-        chooser.setTitle("Сохранить файл книги");
-        chooser.setInitialFileName(source.getFileName().toString());
-        chooser.setInitialDirectory(source.getParent().toFile());
-
-        java.io.File dest = chooser.showSaveDialog(ClientApp.getPrimaryStage());
-        if (dest == null) {
-            statusLabel.setText("Сохранение отменено");
-            return;
-        }
-
-        try {
-            java.nio.file.Files.copy(source, dest.toPath(),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            statusLabel.setText("Файл сохранён: " + dest.getAbsolutePath());
-
-            Alert alert = new Alert(Alert.AlertType.INFORMATION,
-                    "Файл сохранён:\n" + dest.getAbsolutePath() +
-                    "\n\nОткройте его вручную в любой программе для чтения.",
-                    ButtonType.OK);
-            alert.showAndWait();
-        } catch (Exception ex) {
-            statusLabel.setText("Ошибка сохранения: " + ex.getMessage());
-        }
     }
 
     @FXML

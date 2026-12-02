@@ -2,6 +2,8 @@ package com.library.client.controller;
 
 import com.library.client.ClientApp;
 import com.library.client.api.ApiClient;
+import com.library.client.api.FileApi;
+import com.library.client.util.FileOpener;
 import com.library.client.util.Session;
 import com.library.common.dto.EditionDto;
 import com.library.common.dto.GenreDto;
@@ -13,7 +15,17 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.FileChooser;
+
+import java.awt.*;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public class MainController {
 
@@ -212,9 +224,46 @@ public class MainController {
             showInfo("Выберите книгу");
             return;
         }
-        String url = ApiClient.BASE_URL + "/api/editions/" + selected.getId() + "/download";
-        showInfo("Файл книги доступен по адресу:\n" + url +
-                "\n\nСкачивание через клиент будет добавлено позже.");
+        if(selected.getFileFormat() == null || selected.getFileFormat().isBlank())
+        {
+            statusLabel.setText("Для этой книги не загружен файл");
+            Alert alert = new Alert(Alert.AlertType.WARNING,
+                    "Файл книги не загружен на сервер.\n" +
+                            "Обратитесь к администратору или загрузите файл через Swagger UI.",
+                    ButtonType.OK);
+            alert.setHeaderText("Файл недоступен");
+            alert.showAndWait();
+            return;
+        }
+
+        statusLabel.setText("Скачивание файла...");
+
+        Task<Path> task = new Task<Path>() {
+            @Override
+            protected Path call() throws Exception {
+                return FileApi.downloadEdition(
+                        selected.getId(),
+                        selected.getTitle(),
+                        selected.getFileFormat()
+                );
+            }
+        };
+        task.setOnSucceeded(e -> {
+            Path file = task.getValue();
+            statusLabel.setText("Файл скачан: " + file.getFileName());
+            statusLabel.setText(FileOpener.openFile(file));
+        });
+
+        task.setOnFailed(e ->{
+            Throwable ex = task.getException();
+            String msg = ex != null ? ex.getMessage() : "Неизвестная ошибка";
+            statusLabel.setText("Ошибка: " + msg);
+            Alert alert = new Alert(Alert.AlertType.ERROR,
+                    "Не удалось скачать файл:\n" + msg, ButtonType.OK);
+            alert.showAndWait();
+        });
+
+        new Thread(task).start();
     }
 
     @FXML
